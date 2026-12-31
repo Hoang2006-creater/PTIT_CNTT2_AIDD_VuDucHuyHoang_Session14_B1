@@ -39,8 +39,12 @@ describe('Order pricing - Bug #7 (10% discount from 5 kg)', () => {
     await waitForServer(BASE_URL);
   });
 
-  after(() => {
-    if (serverProcess) serverProcess.kill();
+  after(async () => {
+    if (serverProcess && serverProcess.exitCode === null) {
+      const exited = new Promise((resolve) => serverProcess.once('exit', resolve));
+      serverProcess.kill();
+      await exited;
+    }
     if (tempDir) rmSync(tempDir, {recursive: true, force: true});
   });
 

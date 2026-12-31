@@ -86,9 +86,10 @@ const server = createServer(async (req, res) => {
     var w = Number(b.weight);
     if (!(w > 0 && w <= 100)) return send(res, 400, {error: 'Số kg không hợp lệ'});
     const isExpress = b.express === true;
-    const pickupDate = isExpress ? day(0) : day(2);
+    const receivedDate = day(0);
+    const pickupDate = isExpress ? receivedDate : day(2);
     var info = db.prepare('INSERT INTO orders (customer,phone,service,weight,total,status,received_date,pickup_date,delivered_date,express) VALUES (?,?,?,?,?,?,?,?,?,?)')
-      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w, isExpress), 'received', day(0), pickupDate, null, isExpress ? 1 : 0);
+      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w, isExpress), 'received', receivedDate, pickupDate, null, isExpress ? 1 : 0);
     return send(res, 201, toJson(db.prepare('SELECT * FROM orders WHERE id = ?').get(info.lastInsertRowid)));
   }
 

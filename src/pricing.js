@@ -9,9 +9,9 @@ export const BULK_DISCOUNT_RATE = 0.1;
 export const EXPRESS_SURCHARGE_RATE = 0.3;
 
 export function calculateOrderTotal(service, weight, express = false) {
-  const rate = SERVICE_RATES[service] || 0;
+  const rate = Object.hasOwn(SERVICE_RATES, service) ? SERVICE_RATES[service] : 0;
   const numericWeight = Number(weight);
-  if (!(numericWeight > 0) || !rate) return 0;
+  if (!Number.isFinite(numericWeight) || !(numericWeight > 0) || !rate) return 0;
 
   let total = rate * numericWeight;
   if (numericWeight >= BULK_DISCOUNT_MIN_WEIGHT) {
